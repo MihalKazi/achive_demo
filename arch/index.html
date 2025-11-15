@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture - Critical Bangladesh Archive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+        .diagram-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .diagram-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .diagram-title {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* System Architecture */
+        .architecture {
+            display: grid;
+            grid-template-rows: auto auto auto auto;
+            gap: 30px;
+        }
+
+        .layer {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .layer-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .component {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .component:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .component-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .component-desc {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: #667eea;
+            margin: -15px 0;
+        }
+
+        /* Data Flow */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .flow-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        /* Database Schema */
+        .schema {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .table {
+            background: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .table-body {
+            padding: 15px;
+        }
+
+        .field {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9rem;
+        }
+
+        .field:last-child {
+            border-bottom: none;
+        }
+
+        .field-name {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .field-type {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        /* Technology Stack */
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .tech-category {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .tech-category h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .tech-list {
+            list-style: none;
+        }
+
+        .tech-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tech-item:last-child {
+            border-bottom: none;
+        }
+
+        .tech-icon {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        /* Deployment */
+        .deployment {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .env-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .env-box h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .service {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .service-name {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        /* User Journey */
+        .journey {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .journey-step {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .step-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .step-desc {
+            color: #6c757d;
+        }
+
+        /* Security */
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .security-item {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .security-item:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .security-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .security-title {
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .security-desc {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .diagram-container {
+                padding: 20px;
+            }
+
+            .components {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-row {
+                flex-direction: column;
+            }
+
+            .journey-step {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Critical Bangladesh Studies Archive</h1>
+            <p>System Architecture & Technical Documentation</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showDiagram('architecture')">System Architecture</button>
+            <button class="tab" onclick="showDiagram('dataflow')">Data Flow</button>
+            <button class="tab" onclick="showDiagram('database')">Database Schema</button>
+            <button class="tab" onclick="showDiagram('tech')">Technology Stack</button>
+            <button class="tab" onclick="showDiagram('deployment')">Deployment</button>
+            <button class="tab" onclick="showDiagram('security')">Security</button>
+            <button class="tab" onclick="showDiagram('journey')">User Journey</button>
+        </div>
+
+        <!-- System Architecture -->
+        <div id="architecture" class="diagram-container active">
+            <h2 class="diagram-title">System Architecture Overview</h2>
+            <div class="architecture">
+                <!-- Presentation Layer -->
+                <div class="layer">
+                    <div class="layer-title">📱 Presentation Layer (Frontend)</div>
+                    <div class="components">
+                        <div class="component">
+                            <div class="component-icon">⚛️</div>
+                            <div class="component-name">React.js</div>
+                            <div class="component-desc">UI Framework</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🎨</div>
+                            <div class="component-name">Tailwind CSS</div>
+                            <div class="component-desc">Styling</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🔄</div>
+                            <div class="component-name">React Router</div>
+                            <div class="component-desc">Navigation</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">📊</div>
+                            <div class="component-name">Chart.js</div>
+                            <div class="component-desc">Visualizations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <!-- Application Layer -->
+                <div class="layer">
+                    <div class="layer-title">🔧 Application Layer (Backend)</div>
+                    <div class="components">
+                        <div class="component">
+                            <div class="component-icon">🟢</div>
+                            <div class="component-name">Node.js + Express</div>
+                            <div class="component-desc">API Server</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🔐</div>
+                            <div class="component-name">JWT Auth</div>
+                            <div class="component-desc">Authentication</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🔍</div>
+                            <div class="component-name">Elasticsearch</div>
+                            <div class="component-desc">Search Engine</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">📧</div>
+                            <div class="component-name">Email Service</div>
+                            <div class="component-desc">Notifications</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <!-- Data Layer -->
+                <div class="layer">
+                    <div class="layer-title">💾 Data Layer</div>
+                    <div class="components">
+                        <div class="component">
+                            <div class="component-icon">🐘</div>
+                            <div class="component-name">PostgreSQL</div>
+                            <div class="component-desc">Primary Database</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">⚡</div>
+                            <div class="component-name">Redis</div>
+                            <div class="component-desc">Cache & Sessions</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">📦</div>
+                            <div class="component-name">AWS S3</div>
+                            <div class="component-desc">File Storage</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🌐</div>
+                            <div class="component-name">CDN</div>
+                            <div class="component-desc">Content Delivery</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <!-- Infrastructure Layer -->
+                <div class="layer">
+                    <div class="layer-title">🏗️ Infrastructure Layer</div>
+                    <div class="components">
+                        <div class="component">
+                            <div class="component-icon">☁️</div>
+                            <div class="component-name">AWS/DigitalOcean</div>
+                            <div class="component-desc">Hosting</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🔄</div>
+                            <div class="component-name">CI/CD Pipeline</div>
+                            <div class="component-desc">Deployment</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">📊</div>
+                            <div class="component-name">Monitoring</div>
+                            <div class="component-desc">Logs & Metrics</div>
+                        </div>
+                        <div class="component">
+                            <div class="component-icon">🔒</div>
+                            <div class="component-name">Cloudflare</div>
+                            <div class="component-desc">Security & DDoS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div id="dataflow" class="diagram-container">
+            <h2 class="diagram-title">Data Flow Diagram</h2>
+            <div class="flow-diagram">
+                <div class="flow-row">
+                    <div class="flow-box">👤 User Access</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">🌐 Cloudflare CDN</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">⚛️ React Frontend</div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <div class="flow-row">
+                    <div class="flow-box">🔐 Authentication Check</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">🔑 JWT Validation</div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <div class="flow-row">
+                    <div class="flow-box">📡 API Request</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">🟢 Express Server</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">⚡ Redis Cache</div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <div class="flow-row">
+                    <div class="flow-box">🐘 PostgreSQL Query</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">📦 S3 File Fetch</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">🔍 Elasticsearch Search</div>
+                </div>
+
+                <div class="arrow">⬇️</div>
+
+                <div class="flow-row">
+                    <div class="flow-box">📊 Data Processing</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">📤 JSON Response</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">✅ User Display</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Schema -->
+        <div id="database" class="diagram-container">
+            <h2 class="diagram-title">Database Schema</h2>
+            <div class="schema">
+                <div class="table">
+                    <div class="table-header">👤 Users</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">email</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">password_hash</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">role</span>
+                            <span class="field-type">Enum</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">Timestamp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">📄 Documents</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">title</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">description</span>
+                            <span class="field-type">Text</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">file_url</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">theme_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">verified</span>
+                            <span class="field-type">Boolean</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">🏷️ Themes</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">name</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">description</span>
+                            <span class="field-type">Text</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">icon</span>
+                            <span class="field-type">String</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">💬 Annotations</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">document_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">content</span>
+                            <span class="field-type">Text</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">Timestamp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">🔖 Bookmarks</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">user_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">document_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">created_at</span>
+                            <span class="field-type">Timestamp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">🏷️ Tags</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">name</span>
+                            <span class="field-type">String</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">usage_count</span>
+                            <span class="field-type">Integer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">🔗 Document_Tags</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">document_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">tag_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <div class="table-header">📊 Analytics</div>
+                    <div class="table-body">
+                        <div class="field">
+                            <span class="field-name">id</span>
+                            <span class="field-type">UUID</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">document_id</span>
+                            <span class="field-type">Foreign Key</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">views</span>
+                            <span class="field-type">Integer</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">downloads</span>
+                            <span class="field-type">Integer</span>
+                        </div>
+                        <div class="field">
+                            <span class="field-name">shares</span>
+                            <span class="field-type">Integer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div id="tech" class="diagram-container">
+            <h2 class="diagram-title">Technology Stack</h2>
+            <div class="tech-stack">
+                <div class="tech-category">
+                    <h3>🎨 Frontend</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> React 18+</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Next.js (SSR)</li>
+                        <li class="tech-item"><span class="tech-icon"></span> TypeScript</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Tailwind CSS</li>
+                        <li class="tech-item"><span class="tech-icon"></span> React Query</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Zustand (State)</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>🔧 Backend</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> Node.js 20+</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Express.js</li>
+                        <li class="tech-item"><span class="tech-icon"></span> TypeScript</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Prisma ORM</li>
+                        <li class="tech-item"><span class="tech-icon"></span> JWT Auth</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Socket.io</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>💾 Database</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> PostgreSQL 15+</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Redis 7+</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Elasticsearch 8+</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>📦 Storage & CDN</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> AWS S3</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Cloudflare CDN</li>
+                        <li class="tech-item"><span class="tech-icon"></span> ImageKit.io</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>🔐 Security</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> Helmet.js</li>
+                        <li class="tech-item"><span class="tech-icon"></span> bcrypt</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Rate Limiting</li>
+                        <li class="tech-item"><span class="tech-icon"></span> CORS</li>
+                        <li class="tech-item"><span class="tech-icon"></span> SSL/TLS</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>🚀 DevOps</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> Docker</li>
+                        <li class="tech-item"><span class="tech-icon"></span> GitHub Actions</li>
+                        <li class="tech-item"><span class="tech-icon"></span> AWS EC2/ECS</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Nginx</li>
+                        <li class="tech-item"><span class="tech-icon"></span> PM2</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>📊 Monitoring</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> Sentry</li>
+                        <li class="tech-item"><span class="tech-icon"></span> DataDog</li>
+                        <li class="tech-item"><span class="tech-icon"></span> LogRocket</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Uptime Robot</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>📧 Communication</h3>
+                    <ul class="tech-list">
+                        <li class="tech-item"><span class="tech-icon"></span> SendGrid</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Twilio (SMS)</li>
+                        <li class="tech-item"><span class="tech-icon"></span> Push Notifications</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deployment -->
+        <div id="deployment" class="diagram-container">
+            <h2 class="diagram-title">Deployment Architecture</h2>
+            <div class="deployment">
+                <div class="env-box">
+                    <h3>🌐 Production Environment</h3>
+                    <div class="services">
+                        <div class="service">
+                            <div class="service-icon">☁️</div>
+                            <div class="service-name">AWS EC2</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Application Server</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">🐘</div>
+                            <div class="service-name">AWS RDS</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">PostgreSQL DB</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">📦</div>
+                            <div class="service-name">AWS S3</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">File Storage</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">⚡</div>
+                            <div class="service-name">ElastiCache</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Redis Cache</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">🌐</div>
+                            <div class="service-name">Cloudflare</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">CDN & Security</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">🔍</div>
+                            <div class="service-name">Elasticsearch</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Search Service</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="env-box">
+                    <h3>🧪 Staging Environment</h3>
+                    <div class="services">
+                        <div class="service">
+                            <div class="service-icon">🔧</div>
+                            <div class="service-name">Staging Server</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Testing Environment</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">💾</div>
+                            <div class="service-name">Staging DB</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Test Database</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">🧪</div>
+                            <div class="service-name">CI/CD Pipeline</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Auto Deployment</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="env-box">
+                    <h3>💻 Development Environment</h3>
+                    <div class="services">
+                        <div class="service">
+                            <div class="service-icon">🖥️</div>
+                            <div class="service-name">Local Server</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Developer Machines</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">🐳</div>
+                            <div class="service-name">Docker</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Containerization</p>
+                        </div>
+                        <div class="service">
+                            <div class="service-icon">📝</div>
+                            <div class="service-name">Git</div>
+                            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">Version Control</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="env-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                    <h3 style="color: white;">🔄 CI/CD Pipeline Flow</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 15px; margin-top: 20px;">
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                            <strong>1. Push Code</strong>
+                            <p style="font-size: 0.85rem; margin-top: 5px;">Git Commit</p>
+                        </div>
+                        <div style="font-size: 1.5rem;">→</div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                            <strong>2. Run Tests</strong>
+                            <p style="font-size: 0.85rem; margin-top: 5px;">Automated</p>
+                        </div>
+                        <div style="font-size: 1.5rem;">→</div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                            <strong>3. Build</strong>
+                            <p style="font-size: 0.85rem; margin-top: 5px;">Docker Image</p>
+                        </div>
+                        <div style="font-size: 1.5rem;">→</div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                            <strong>4. Deploy</strong>
+                            <p style="font-size: 0.85rem; margin-top: 5px;">Production</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div id="security" class="diagram-container">
+            <h2 class="diagram-title">Security Architecture</h2>
+            <div class="security-grid">
+                <div class="security-item">
+                    <div class="security-icon">🔐</div>
+                    <div class="security-title">Authentication</div>
+                    <div class="security-desc">JWT tokens with refresh mechanism, OAuth 2.0 integration, 2FA support</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🛡️</div>
+                    <div class="security-title">Authorization</div>
+                    <div class="security-desc">Role-based access control (RBAC), Permission levels, API key management</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🔒</div>
+                    <div class="security-title">Data Encryption</div>
+                    <div class="security-desc">TLS/SSL for transit, AES-256 at rest, Encrypted backups</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🚫</div>
+                    <div class="security-title">DDoS Protection</div>
+                    <div class="security-desc">Cloudflare protection, Rate limiting, IP blocking</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🔍</div>
+                    <div class="security-title">Input Validation</div>
+                    <div class="security-desc">SQL injection prevention, XSS protection, CSRF tokens</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">📊</div>
+                    <div class="security-title">Monitoring</div>
+                    <div class="security-desc">Real-time alerts, Intrusion detection, Audit logs</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">💾</div>
+                    <div class="security-title">Backup & Recovery</div>
+                    <div class="security-desc">Automated daily backups, Point-in-time recovery, Disaster recovery plan</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">📜</div>
+                    <div class="security-title">Compliance</div>
+                    <div class="security-desc">GDPR compliant, Privacy by design, Regular audits</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🔑</div>
+                    <div class="security-title">Secret Management</div>
+                    <div class="security-desc">AWS Secrets Manager, Environment variables, Key rotation</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🦠</div>
+                    <div class="security-title">Malware Scanning</div>
+                    <div class="security-desc">File upload scanning, Virus detection, Content filtering</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">👁️</div>
+                    <div class="security-title">Access Logs</div>
+                    <div class="security-desc">Complete audit trail, User activity tracking, API usage logs</div>
+                </div>
+
+                <div class="security-item">
+                    <div class="security-icon">🔧</div>
+                    <div class="security-title">Security Updates</div>
+                    <div class="security-desc">Automated dependency updates, Security patches, Vulnerability scanning</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Journey -->
+        <div id="journey" class="diagram-container">
+            <h2 class="diagram-title">User Journey Map</h2>
+            <div class="journey">
+                <div class="journey-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">🌐 Landing & Discovery</div>
+                        <div class="step-desc">
+                            User arrives at homepage → Views content warning → Browses thematic collections → Reads about the archive's mission
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">🔍 Search & Explore</div>
+                        <div class="step-desc">
+                            Uses search bar → Applies filters (theme, date, type) → Views search results → Discovers related documents
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">🔐 Registration (Optional)</div>
+                        <div class="step-desc">
+                            Clicks "Sign Up" → Enters email/password → Verifies email → Completes profile → Sets preferences
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">📄 Document Interaction</div>
+                        <div class="step-desc">
+                            Opens document detail → Reads full content → Views metadata → Checks verification status → Reads existing annotations
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">💬 Engagement (Logged In Users)</div>
+                        <div class="step-desc">
+                            Adds annotations → Bookmarks documents → Shares with colleagues → Downloads for offline reading → Exports citations
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <div class="step-title">📤 Contribution</div>
+                        <div class="step-desc">
+                            Clicks "Submit Document" → Fills submission form → Uploads files → Adds metadata → Submits for review
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">7</div>
+                    <div class="step-content">
+                        <div class="step-title">🔄 Ongoing Engagement</div>
+                        <div class="step-desc">
+                            Receives email notifications → Follows new documents in themes → Participates in discussions → Builds research collections
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-number">8</div>
+                    <div class="step-content">
+                        <div class="step-title">🎓 Research & Citation</div>
+                        <div class="step-desc">
+                            Uses documents in research → Cites archive in publications → Shares findings → Contributes back to community
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; color: white;">
+                <h3 style="text-align: center; margin-bottom: 20px; font-size: 1.5rem;">🎯 Key User Personas</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">👨‍🎓</div>
+                        <strong style="display: block; margin-bottom: 10px;">Academic Researcher</strong>
+                        <p style="font-size: 0.9rem;">Needs verified sources, citation tools, advanced search, collaboration features</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">✊</div>
+                        <strong style="display: block; margin-bottom: 10px;">Human Rights Activist</strong>
+                        <p style="font-size: 0.9rem;">Needs case documentation, timeline views, sharing capabilities, real-time updates</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📰</div>
+                        <strong style="display: block; margin-bottom: 10px;">Journalist</strong>
+                        <p style="font-size: 0.9rem;">Needs quick access, verification status, source tracking, download capabilities</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">⚖️</div>
+                        <strong style="display: block; margin-bottom: 10px;">Legal Professional</strong>
+                        <p style="font-size: 0.9rem;">Needs case law, legal documents, precedent search, document authenticity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDiagram(diagramId) {
+            // Hide all diagrams
+            document.querySelectorAll('.diagram-container').forEach(container => {
+                container.classList.remove('active');
+            });
+
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected diagram
+            document.getElementById(diagramId).classList.add('active');
+
+            // Activate clicked tab
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
